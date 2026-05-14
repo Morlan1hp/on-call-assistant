@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, FileText, ExternalLink } from "lucide-react";
+import { Search, FileText, ExternalLink, ArrowLeft } from "lucide-react";
 
 interface SearchResult {
   id: string;
@@ -45,6 +45,13 @@ export default function V1SearchPage() {
           <p className="text-muted-foreground text-lg">
             关键词搜索 · Phase 1
           </p>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mt-2"
+          >
+            <ArrowLeft className="h-3 w-3" />
+            返回首页
+          </Link>
         </div>
 
         <div className="flex gap-2 mb-8">

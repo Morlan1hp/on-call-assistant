@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Bot, User, Send, FileText, Loader2, Lightbulb } from "lucide-react";
+import { Bot, User, Send, FileText, Loader2, Lightbulb, ArrowLeft } from "lucide-react";
 
 interface AgentStep {
   type: "thinking" | "tool_call" | "tool_result" | "answer";
@@ -90,6 +91,13 @@ export default function V3AgentPage() {
           <p className="text-muted-foreground">
             AI Agent 自动查阅 SOP 文档，帮你快速排查线上问题 · Phase 3
           </p>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mt-2"
+          >
+            <ArrowLeft className="h-3 w-3" />
+            返回首页
+          </Link>
         </div>
 
         <Card className="border-emerald-200 dark:border-emerald-800">

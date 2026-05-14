@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, FileText, Sparkles, ExternalLink } from "lucide-react";
+import { Search, FileText, Sparkles, ExternalLink, ArrowLeft } from "lucide-react";
 
 interface SearchResult {
   id: string;
@@ -48,6 +48,13 @@ export default function V2SemanticSearchPage() {
           <p className="text-muted-foreground text-lg">
             基于 AI 理解的智能检索 · Phase 2
           </p>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mt-2"
+          >
+            <ArrowLeft className="h-3 w-3" />
+            返回首页
+          </Link>
         </div>
 
         <div className="flex gap-2 mb-8">
