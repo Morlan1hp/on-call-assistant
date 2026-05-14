@@ -76,7 +76,11 @@ export default function V1SearchPage() {
 
         {searched && (
           <div className="space-y-4">
-            {results.length === 0 ? (
+            {loading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+              </div>
+            ) : results.length === 0 ? (
               <Card>
                 <CardContent className="py-8 text-center text-muted-foreground">
                   未找到匹配的文档
