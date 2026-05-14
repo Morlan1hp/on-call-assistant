@@ -6,9 +6,9 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Bot, User, Send, FileText, Loader2, Lightbulb, ArrowLeft } from "lucide-react";
+import { Bot, User, Send, FileText, Loader2, Lightbulb, ArrowLeft, MessageSquare, Sparkles } from "lucide-react";
 
 interface AgentStep {
   type: "thinking" | "tool_call" | "tool_result" | "answer";
@@ -21,12 +21,19 @@ interface Message {
   steps?: AgentStep[];
 }
 
+const exampleQuestions = [
+  "数据库主从延迟超过30秒",
+  "服务OOM崩溃了怎么办",
+  "服务器疑似被入侵",
+  "CDN加速异常如何排查",
+];
+
 export default function V3AgentPage() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
       content:
-        "你好！我是 On-Call 助手。我可以帮你排查线上问题，请描述你遇到的问题。",
+        "你好！我是 **On-Call 助手**。\n\n我可以帮你排查线上问题，请描述你遇到的问题，我会自动查阅 SOP 文档并给出处理步骤。\n\n**试试问我：**\n- 数据库主从延迟超过30秒\n- 服务OOM崩溃了怎么办\n- 服务器疑似被入侵\n- CDN加速异常如何排查",
     },
   ]);
   const [input, setInput] = useState("");
@@ -39,12 +46,12 @@ export default function V3AgentPage() {
     }
   }, [messages]);
 
-  const handleSend = async () => {
-    if (!input.trim() || loading) return;
+  const handleSend = async (msg?: string) => {
+    const text = (msg || input).trim();
+    if (!text || loading) return;
 
-    const userMsg = input.trim();
     setInput("");
-    setMessages((prev) => [...prev, { role: "user", content: userMsg }]);
+    setMessages((prev) => [...prev, { role: "user", content: text }]);
     setLoading(true);
 
     try {
@@ -56,7 +63,7 @@ export default function V3AgentPage() {
       const res = await fetch("/v3/api", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMsg, history }),
+        body: JSON.stringify({ message: text, history }),
       });
 
       const data = await res.json();
@@ -80,18 +87,59 @@ export default function V3AgentPage() {
     }
   };
 
+  const markdownComponents = {
+    h1: ({ children, ...props }: any) => (
+      <h1 {...props} className="text-lg font-bold mt-4 mb-2 text-emerald-800 dark:text-emerald-300 border-b border-emerald-200 dark:border-emerald-800 pb-1">{children}</h1>
+    ),
+    h2: ({ children, ...props }: any) => (
+      <h2 {...props} className="text-base font-bold mt-3 mb-2 text-emerald-700 dark:text-emerald-400">{children}</h2>
+    ),
+    h3: ({ children, ...props }: any) => (
+      <h3 {...props} className="text-sm font-semibold mt-2 mb-1 text-emerald-600 dark:text-emerald-400">{children}</h3>
+    ),
+    ul: ({ children, ...props }: any) => (
+      <ul {...props} className="list-disc pl-4 my-1.5 space-y-0.5 text-sm">{children}</ul>
+    ),
+    ol: ({ children, ...props }: any) => (
+      <ol {...props} className="list-decimal pl-4 my-1.5 space-y-0.5 text-sm">{children}</ol>
+    ),
+    li: ({ children, ...props }: any) => (
+      <li {...props} className="text-sm leading-relaxed marker:text-emerald-500">{children}</li>
+    ),
+    p: ({ children, ...props }: any) => (
+      <p {...props} className="text-sm leading-relaxed mb-1.5 last:mb-0">{children}</p>
+    ),
+    code: ({ className, children, ...props }: any) => (
+      className ? (
+        <pre className="bg-slate-100 dark:bg-slate-800 rounded-md p-3 my-2 overflow-x-auto text-xs border border-slate-200 dark:border-slate-700">
+          <code {...props}>{children}</code>
+        </pre>
+      ) : (
+        <code {...props} className="bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 px-1 py-0.5 rounded text-xs font-mono">
+          {children}
+        </code>
+      )
+    ),
+    strong: ({ children, ...props }: any) => (
+      <strong {...props} className="font-semibold text-emerald-700 dark:text-emerald-300">{children}</strong>
+    ),
+    hr: (props: any) => <hr {...props} className="my-3 border-emerald-100 dark:border-emerald-800" />,
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-emerald-100 dark:from-emerald-950 dark:to-emerald-900">
+    <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-emerald-50 dark:from-emerald-950 dark:via-slate-900 dark:to-emerald-950">
       <div className="container mx-auto px-4 py-8 max-w-4xl">
+        {/* Header */}
         <div className="text-center mb-6">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <Bot className="h-7 w-7 text-emerald-500" />
-            <h1 className="text-4xl font-bold tracking-tight">
-              On-Call 助手
-            </h1>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-medium mb-4 border border-emerald-200 dark:border-emerald-800">
+            <Bot className="h-3 w-3" />
+            Phase 3 · AI Agent
           </div>
+          <h1 className="text-4xl font-bold tracking-tight mb-2 bg-gradient-to-r from-emerald-600 to-teal-600 dark:from-emerald-400 dark:to-teal-400 bg-clip-text text-transparent">
+            On-Call 助手
+          </h1>
           <p className="text-muted-foreground">
-            AI Agent 自动查阅 SOP 文档，帮你快速排查线上问题 · Phase 3
+            AI Agent 自动查阅 SOP 文档，帮你快速排查线上问题
           </p>
           <Link
             href="/"
@@ -102,12 +150,13 @@ export default function V3AgentPage() {
           </Link>
         </div>
 
-        <Card className="border-emerald-200 dark:border-emerald-800 shadow-lg bg-white dark:bg-gray-950">
+        {/* Chat card */}
+        <Card className="border-emerald-200 dark:border-emerald-800 shadow-lg bg-white/80 dark:bg-gray-950/80 backdrop-blur-sm">
           <CardContent className="p-0">
-            <ScrollArea className="h-[500px] p-6" ref={scrollRef}>
+            <ScrollArea className="h-[520px] p-6" ref={scrollRef}>
               <div className="space-y-6">
                 {messages.map((msg, i) => (
-                  <div key={i} className="space-y-3">
+                  <div key={i} className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
                     {/* Agent steps display - show before answer */}
                     {msg.role === "assistant" && msg.steps && msg.steps.length > 0 && (
                       <div className="ml-11 space-y-2">
@@ -116,34 +165,51 @@ export default function V3AgentPage() {
                           .map((step, j) => (
                             <div
                               key={j}
-                              className="text-xs border border-emerald-200 dark:border-emerald-700 rounded-md p-2.5 bg-emerald-50/80 dark:bg-emerald-900/30"
+                              className="text-xs rounded-lg p-3 border bg-gradient-to-r from-emerald-50/50 to-white dark:from-emerald-900/10 dark:to-gray-900 border-emerald-100 dark:border-emerald-800/50 shadow-sm animate-in fade-in slide-in-from-left-2 duration-300"
+                              style={{ animationDelay: `${j * 100}ms` }}
                             >
                               {step.type === "thinking" && (
-                                <div className="flex items-start gap-1.5">
-                                  <Lightbulb className="h-3.5 w-3.5 text-amber-500 mt-0.5 flex-shrink-0" />
-                                  <span className="text-muted-foreground">
-                                    {step.content}
-                                  </span>
+                                <div className="flex items-start gap-2">
+                                  <div className="p-1 rounded-full bg-amber-100 dark:bg-amber-900/50 flex-shrink-0">
+                                    <Lightbulb className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+                                  </div>
+                                  <div>
+                                    <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 uppercase tracking-wider">思考中</span>
+                                    <p className="text-muted-foreground mt-0.5">{step.content}</p>
+                                  </div>
                                 </div>
                               )}
                               {step.type === "tool_call" && (
-                                <div className="flex items-start gap-1.5">
-                                  <FileText className="h-3.5 w-3.5 text-blue-500 mt-0.5 flex-shrink-0" />
-                                  <code className="text-blue-600 dark:text-blue-400">
-                                    {step.content}
-                                  </code>
+                                <div className="flex items-start gap-2">
+                                  <div className="p-1 rounded-full bg-blue-100 dark:bg-blue-900/50 flex-shrink-0">
+                                    <FileText className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+                                  </div>
+                                  <div>
+                                    <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wider">查阅文档</span>
+                                    <code className="block text-blue-600 dark:text-blue-400 font-mono mt-0.5 text-[11px] bg-blue-50 dark:bg-blue-900/20 px-1.5 py-0.5 rounded">
+                                      {step.content}
+                                    </code>
+                                  </div>
                                 </div>
                               )}
                               {step.type === "tool_result" && (
-                                <details className="mt-1">
-                                  <summary className="cursor-pointer text-muted-foreground hover:text-foreground text-xs">
-                                    查看读取内容 ({step.content.length} 字符)
-                                  </summary>
-                                  <pre className="mt-1 text-[10px] text-muted-foreground overflow-x-auto max-h-32 overflow-y-auto bg-muted/50 p-1.5 rounded whitespace-pre-wrap">
-                                    {step.content.slice(0, 500)}
-                                    {step.content.length > 500 ? "..." : ""}
-                                  </pre>
-                                </details>
+                                <div className="flex items-start gap-2">
+                                  <div className="p-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex-shrink-0">
+                                    <FileText className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">获取到内容</span>
+                                    <details className="mt-0.5">
+                                      <summary className="cursor-pointer text-muted-foreground hover:text-foreground text-[11px]">
+                                        查看读取内容（{step.content.length} 字符）
+                                      </summary>
+                                      <pre className="mt-1 text-[10px] text-muted-foreground overflow-x-auto max-h-28 overflow-y-auto bg-muted/50 p-2 rounded whitespace-pre-wrap border border-muted">
+                                        {step.content.slice(0, 500)}
+                                        {step.content.length > 500 ? "..." : ""}
+                                      </pre>
+                                    </details>
+                                  </div>
+                                </div>
                               )}
                             </div>
                           ))}
@@ -157,10 +223,10 @@ export default function V3AgentPage() {
                       }`}
                     >
                       <div
-                        className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
+                        className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-sm ${
                           msg.role === "user"
-                            ? "bg-emerald-600 text-white"
-                            : "bg-emerald-600 text-white"
+                            ? "bg-gradient-to-br from-emerald-500 to-emerald-600 text-white"
+                            : "bg-gradient-to-br from-emerald-600 to-teal-600 text-white"
                         }`}
                       >
                         {msg.role === "user" ? (
@@ -170,17 +236,20 @@ export default function V3AgentPage() {
                         )}
                       </div>
                       <div
-                        className={`max-w-[80%] rounded-lg px-4 py-2.5 ${
+                        className={`max-w-[80%] rounded-2xl px-4 py-3 ${
                           msg.role === "user"
-                            ? "bg-emerald-600 text-white"
-                            : "bg-white dark:bg-gray-800 border border-emerald-100 dark:border-emerald-800 shadow-sm"
+                            ? "bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md rounded-tr-sm"
+                            : "bg-white dark:bg-gray-800 border border-emerald-100 dark:border-emerald-800/50 shadow-sm rounded-tl-sm"
                         }`}
                       >
                         {msg.role === "user" ? (
                           <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
                         ) : (
-                          <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-bold prose-h1:text-lg prose-h2:text-base prose-h3:text-sm prose-code:bg-muted-foreground/10 prose-code:px-1 prose-code:rounded prose-pre:bg-muted-foreground/5 prose-pre:border prose-pre:border-border prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-muted-foreground prose-strong:font-semibold prose-p:leading-relaxed">
-                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                          <div className="prose prose-sm max-w-none prose-p:leading-relaxed">
+                            <ReactMarkdown
+                              remarkPlugins={[remarkGfm]}
+                              components={markdownComponents}
+                            >
                               {msg.content}
                             </ReactMarkdown>
                           </div>
@@ -191,12 +260,39 @@ export default function V3AgentPage() {
                 ))}
 
                 {loading && (
-                  <div className="flex gap-3">
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center">
+                  <div className="flex gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-emerald-600 to-teal-600 flex items-center justify-center shadow-sm">
                       <Bot className="h-4 w-4 text-white" />
                     </div>
-                    <div className="bg-white dark:bg-gray-800 border border-emerald-100 dark:border-emerald-800 shadow-sm rounded-lg px-4 py-2.5">
-                      <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
+                    <div className="bg-white dark:bg-gray-800 border border-emerald-100 dark:border-emerald-800/50 shadow-sm rounded-2xl rounded-tl-sm px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <div className="flex gap-1">
+                          <div className="h-2 w-2 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: "0ms" }} />
+                          <div className="h-2 w-2 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: "150ms" }} />
+                          <div className="h-2 w-2 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: "300ms" }} />
+                        </div>
+                        <span className="text-xs text-muted-foreground">Agent 正在分析...</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {messages.length === 1 && !loading && (
+                  <div className="mt-4">
+                    <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
+                      <MessageSquare className="h-3 w-3" />
+                      或者快速提问：
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {exampleQuestions.map((q) => (
+                        <button
+                          key={q}
+                          onClick={() => handleSend(q)}
+                          className="text-xs px-3 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-gray-900 text-muted-foreground hover:text-emerald-600 hover:border-emerald-400 transition-all hover:shadow-sm"
+                        >
+                          {q}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 )}
@@ -205,26 +301,30 @@ export default function V3AgentPage() {
           </CardContent>
         </Card>
 
+        {/* Input */}
         <div className="flex gap-2 mt-4">
-          <Input
-            className="h-12 text-base bg-white dark:bg-gray-900 border-emerald-200 dark:border-emerald-800 shadow-sm"
-            placeholder="描述你遇到的问题，如「数据库主从延迟超过30秒」..."
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSend()}
-            disabled={loading}
-          />
-          <Button
-            className="h-12 px-6 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
-            onClick={handleSend}
-            disabled={loading || !input.trim()}
-          >
-            {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Send className="h-4 w-4" />
-            )}
-          </Button>
+          <div className="relative flex-1">
+            <Input
+              className="h-14 pl-5 pr-12 text-base rounded-xl border-2 border-emerald-200 dark:border-emerald-800 focus-visible:border-emerald-400 dark:focus-visible:border-emerald-600 shadow-sm bg-white dark:bg-gray-900"
+              placeholder="描述你遇到的问题..."
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSend()}
+              disabled={loading}
+            />
+            <Button
+              size="icon"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-11 w-11 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm"
+              onClick={() => handleSend()}
+              disabled={loading || !input.trim()}
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
         </div>
       </div>
     </div>
