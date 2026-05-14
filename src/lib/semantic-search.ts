@@ -82,9 +82,13 @@ export async function semanticSearch(
   // Sort by score descending
   scores.sort((a, b) => b.score - a.score);
 
-  // Build results
+  // Build deduplicated results
+  const seenIds = new Set<string>();
   const results: SearchResult[] = [];
   for (const { id, score } of scores) {
+    if (seenIds.has(id)) continue;
+    seenIds.add(id);
+
     const doc = getDocument(id);
     if (!doc) continue;
 

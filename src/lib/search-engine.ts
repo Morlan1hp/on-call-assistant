@@ -19,12 +19,20 @@ function stripHtml(html: string): string {
   cleaned = cleaned.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, " ");
   // Remove all HTML tags
   cleaned = cleaned.replace(/<[^>]+>/g, " ");
-  // Decode HTML entities
+  // Decode named HTML entities
   cleaned = cleaned.replace(/&amp;/g, "&");
   cleaned = cleaned.replace(/&lt;/g, "<");
   cleaned = cleaned.replace(/&gt;/g, ">");
   cleaned = cleaned.replace(/&quot;/g, '"');
-  cleaned = cleaned.replace(/&#\d+;/g, " ");
+  cleaned = cleaned.replace(/&#39;/g, "'");
+  cleaned = cleaned.replace(/&vert;/g, "|");
+  cleaned = cleaned.replace(/&comma;/g, ",");
+  cleaned = cleaned.replace(/&period;/g, ".");
+  cleaned = cleaned.replace(/&colon;/g, ":");
+  // Decode numeric HTML entities (&#38; → &, etc.)
+  cleaned = cleaned.replace(/&#(\d+);/g, (_match, code: string) => {
+    return String.fromCharCode(parseInt(code, 10));
+  });
   // Normalize whitespace
   cleaned = cleaned.replace(/\s+/g, " ").trim();
   return cleaned;
