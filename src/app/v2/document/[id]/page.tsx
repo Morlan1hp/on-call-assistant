@@ -10,7 +10,7 @@ import { ArrowLeft, FileText, AlertCircle, Loader2 } from "lucide-react";
 interface Document {
   id: string;
   title: string;
-  content: string;
+  html: string;
 }
 
 export default function V2DocumentPage() {
@@ -89,7 +89,7 @@ export default function V2DocumentPage() {
           <CardContent>
             <div
               className="prose dark:prose-invert max-w-none leading-relaxed whitespace-pre-wrap font-sans text-sm"
-              dangerouslySetInnerHTML={{ __html: doc.content }}
+              dangerouslySetInnerHTML={{ __html: doc.html }}
             />
           </CardContent>
         </Card>

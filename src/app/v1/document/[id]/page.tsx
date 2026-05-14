@@ -77,8 +77,6 @@ export default function V1DocumentPage() {
                   prose-pre:bg-slate-900 prose-pre:text-slate-100"
                 dangerouslySetInnerHTML={{
                   __html: doc.html
-                    .replace(/<script[\s\S]*?<\/script>/gi, "")
-                    .replace(/<style[\s\S]*?<\/style>/gi, ""),
                 }}
               />
             </CardContent>
