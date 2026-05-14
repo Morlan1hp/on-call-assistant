@@ -7,6 +7,74 @@
 - **Language**: TypeScript 5
 - **UI 组件**: shadcn/ui (基于 Radix UI)
 - **Styling**: Tailwind CSS 4
+- **SDK**: coze-coding-dev-sdk (LLM + Embedding)
+
+## 项目概述
+
+On-Call 助手 Web 应用，基于 data/ 目录下的 10 份部门 On-Call SOP 文档构建，分三个阶段实现：
+
+- **Phase 1**: 关键词搜索引擎 (/v1)
+- **Phase 2**: 语义搜索引擎 (/v2) 
+- **Phase 3**: On-Call 助手 Agent (/v3)
+
+## 目录结构
+
+```
+├── data/                      # SOP HTML 文档（sop-001~sop-010）
+├── src/
+│   ├── app/
+│   │   ├── page.tsx           # 首页（导航到三个阶段）
+│   │   ├── v1/                # Phase 1: 关键词搜索
+│   │   │   ├── page.tsx       # 搜索页面（前端 UI）
+│   │   │   ├── search/route.ts # GET /v1/search
+│   │   │   └── documents/route.ts # POST /v1/documents
+│   │   ├── v2/                # Phase 2: 语义搜索
+│   │   │   ├── page.tsx       # 搜索页面（前端 UI）
+│   │   │   └── search/route.ts # GET /v2/search
+│   │   └── v3/                # Phase 3: On-Call 助手 Agent
+│   │       ├── page.tsx       # 对话界面
+│   │       └── api/route.ts   # POST /v3/api (Agent 逻辑)
+│   ├── lib/
+│   │   ├── search-engine.ts   # 关键词搜索引擎核心逻辑
+│   │   └── semantic-search.ts # 语义搜索引擎核心逻辑（Embedding API）
+│   └── components/ui/         # Shadcn UI 组件库
+├── data/                      # SOP 文档目录
+└── package.json
+```
+
+## API 端点
+
+| 路径 | 方法 | 说明 |
+|------|------|------|
+| /v1/search?q= | GET | 关键词搜索 |
+| /v1/documents | POST | 索引文档 |
+| /v2/search?q= | GET | 语义搜索 |
+| /v3/api | POST | Agent 对话接口 |
+
+## 构建与开发
+
+- 构建: `pnpm run build`
+- 开发: `pnpm run dev` (端口 5000)
+- 包管理: 仅使用 pnpm
+
+## 数值搜索验证测试
+
+### Phase 1 验证
+- `GET /v1/search?q=OOM` → sop-001
+- `GET /v1/search?q=故障` → 多个文档
+- `GET /v1/search?q=replication` → 空结果（仅在 script 标签内）
+- `GET /v1/search?q=CDN` → sop-003, sop-010
+- `GET /v1/search?q=&` → 包含 & 字符的文档
+
+### Phase 2 验证
+- `GET /v2/search?q=服务器挂了` → sop-001, sop-004 靠前
+- `GET /v2/search?q=黑客攻击` → sop-005 靠前
+- `GET /v2/search?q=机器学习模型出问题` → sop-008 靠前
+
+### Phase 3 验证
+- Agent 使用 readFile 工具读取 data/ 目录下的 SOP 文件
+- 展示工具调用过程（thinking → tool_call → tool_result → answer）
+- 验证: 数据库主从延迟 → sop-002, OOM → sop-001, 入侵 → sop-005
 
 ## 目录结构
 

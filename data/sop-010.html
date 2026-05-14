@@ -1,0 +1,13 @@
+<html><head><title>网络 &amp; CDN On-Call SOP</title>
+<script>const replicationConfig = { enabled: true, strategy: "async" };</script>
+</head><body>
+<h1>网络 &amp; CDN On-Call SOP</h1>
+<h2>1. CDN 节点故障</h2>
+<p>CDN 节点故障处理：1) 确认故障节点的范围和地域；2) 检查 CDN 厂商的节点状态 API；3) 自动切换流量到健康节点；4) 触发 CDN 预热；5) 记录故障节点信息并通知厂商修复。CDN 资源加载失败时需排查节点健康。</p>
+<h2>2. DNS 异常</h2>
+<p>DNS 异常处理：1) 确认 DNS 解析是否正常 dig/nslookup；2) 检查 DNS 配置是否正确；3) 确认 TTL 配置是否合理；4) 检查 DNS 劫持或污染情况；5) 切换备用 DNS。</p>
+<h2>3. DDoS 防护</h2>
+<p>DDoS 攻击防护：1) 确认攻击类型和流量特征；2) 启用 DDoS 清洗服务；3) 配置 WAF 规则；4) 限流策略降低影响；5) 联系运营商进行流量清洗。</p>
+<h2>4. 网络故障排除</h2>
+<p>网络故障排除：1) 确认故障范围和影响业务；2) 使用 traceroute/mtr 定位故障点；3) 检查带宽使用情况；4) 确认路由配置是否变更；5) 联系网络供应商协助排查。</p>
+</body></html>
