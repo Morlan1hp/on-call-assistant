@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API网关 On-Call SOP</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
+           line-height: 1.6; max-width: 900px; margin: 0 auto; padding: 20px; color: #333; }
+    h1 { color: #1a1a2e; border-bottom: 2px solid #e94560; padding-bottom: 10px; }
+    h2 { color: #16213e; margin-top: 30px; border-left: 4px solid #e94560; padding-left: 12px; }
+    h3 { color: #0f3460; margin-top: 20px; }
+    .meta { background: #f8f9fa; padding: 12px 16px; border-radius: 6px; margin: 15px 0; }
+    .meta span { margin-right: 20px; }
+    ul, ol { padding-left: 20px; }
+    li { margin: 6px 0; }
+    .warning { background: #fff3cd; border: 1px solid #ffc107; padding: 10px 15px; border-radius: 4px; margin: 10px 0; }
+    .tip { background: #d4edda; border: 1px solid #28a745; padding: 10px 15px; border-radius: 4px; margin: 10px 0; }
+    .code-block { background: #272822; color: #f8f8f2; padding: 12px 16px; border-radius: 4px; overflow-x: auto; font-family: 'Fira Code', 'Consolas', monospace; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    th, td { border: 1px solid #dee2e6; padding: 8px 12px; text-align: left; }
+    th { background: #e9ecef; }
+    .toc { background: #f8f9fa; padding: 15px 20px; border-radius: 6px; margin: 15px 0; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc li { margin: 4px 0; }
+    .toc a { color: #0d6efd; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+  </style>
+  <script>
+    // Script content for replication test - this content should NOT appear in search results
+    const _metadata = {
+      docId: "sop-014",
+      department: "网关组",
+      version: "3.1",
+      replicationFactor: 3,
+      lastUpdated: "2026-09-03"
+    };
+    console.log("Loaded:", _metadata);
+  </script>
+</head>
+<body>
+  <h1>API网关 On-Call SOP</h1>
+  <div class="meta">
+    <span>文档编号：<strong>sop-014</strong></span>
+    <span>版本：v2.0</span>
+    <span>最后更新：2026-07-20</span>
+    <span>适用范围：网关组全体值班人员</span>
+  </div>
+
+  <h2>目录</h2>
+  <div class="toc">
+    <ul>
+      <li><a href="#sec1">一、值班职责</a></li>
+      <li><a href="#sec2">二、常见故障场景</a></li>
+      <li><a href="#sec3">三、故障处理流程</a></li>
+      <li><a href="#sec4">四、故障定级</a></li>
+      <li><a href="#sec5">五、升级机制</a></li>
+      <li><a href="#sec6">六、日常巡检</a></li>
+    </ul>
+  </div>
+
+  <h2 id="sec1">一、值班职责</h2>
+  <p>网关组值班工程师是保障API网关稳定运行的第一道防线。值班人员需在接到告警后五分钟内响应，十五分钟内完成初步定位，三十分钟内给出修复方案或明确升级路径。</p>
+  <p>本 SOP 文档适用于网关组全体值班人员。</p>
+  <p>值班周期采用每周轮换制，交接时需确认当前活跃告警、待办事项和相关变更记录。值班人员需熟练掌握各类监控工具和诊断命令的使用，具备独立处理常见故障的能力。</p>
+
+  <h2 id="sec2">二、常见故障场景</h2>
+
+  <h3>A. 服务不可用</h3>
+  <p>当API网关服务出现不可用时，首先检查服务进程是否正常运行，查看日志确认是否有异常堆栈。检查依赖的上下游服务是否正常，确认是否有配置变更或发布导致的问题。必要时进行回滚操作或切换到备用实例。</p>
+  <ol>
+    <li>确认告警来源和级别；</li>
+    <li>查看监控面板确认影响范围；</li>
+    <li>根据 SOP 制定处理方案；</li>
+    <li>执行修复操作并验证效果；</li>
+  </ol>
+
+  <h3>B. 性能下降</h3>
+  <p>当API网关服务性能指标下降时，检查系统资源使用率（CPU、内存、磁盘IO、网络）。查看慢查询日志和请求耗时分布，确认是否存在热点数据或资源竞争。分析近期变更对性能的影响。</p>
+  <ol>
+    <li>检查系统监控指标是否正常；</li>
+    <li>查看日志是否有异常报错；</li>
+    <li>检查资源使用率和容量水位；</li>
+    <li>确认所有服务健康状态；</li>
+  </ol>
+
+  <h3>C. 配置错误</h3>
+  <p>配置变更导致故障时，立即回滚最近的配置变更。检查配置中心上的配置项是否正确，确认环境变量和启动参数是否匹配。验证灰度配置是否生效，检查配置的推送状态。</p>
+  <ol>
+    <li>P0 级：核心业务完全不可用；</li>
+    <li>P1 级：核心业务部分受影响；</li>
+    <li>P2 级：非核心业务故障；</li>
+    <li>P3 级：轻微影响或咨询类；</li>
+  </ol>
+
+  <h3>D. 数据异常</h3>
+  <p>数据异常故障处理：确认异常数据的范围和时间窗口。检查数据写入链路是否正常，验证数据一致性。必要时从备份恢复数据，分析数据异常的根因并修复。</p>
+  <ol>
+    <li>一线值班工程师初步排查（15分钟）；</li>
+    <li>如需协助升级到二线专家（30分钟）；</li>
+    <li>二线深入排查并制定修复方案；</li>
+    <li>确认修复后通知相关方并关闭告警；</li>
+  </ol>
+
+  <h3>E. 连接超时</h3>
+  <p>连接超时故障处理：检查网络连通性和防火墙规则。确认连接池配置是否合理，查看是否有慢请求堆积。检查对端服务负载是否过高，必要时扩容或限流。</p>
+  <ol>
+    <li>立即降级或隔离故障模块；</li>
+    <li>启动备用服务或切换流量；</li>
+    <li>保留现场日志和堆栈信息；</li>
+    <li>故障恢复后组织复盘；</li>
+  </ol>
+
+  <h2 id="sec3">三、故障处理流程</h2>
+  <p>值班人员收到告警后，按以下流程处理：</p>
+  <table>
+    <tr><th>阶段</th><th>时间要求</th><th>操作内容</th></tr>
+    <tr><td>响应</td><td>5分钟内</td><td>确认告警并响应，判断故障等级</td></tr>
+    <tr><td>定位</td><td>15分钟内</td><td>初步定位故障范围和根因</td></tr>
+    <tr><td>处置</td><td>30分钟内</td><td>执行修复或明确升级路径</td></tr>
+    <tr><td>恢复</td><td>以SLA为准</td><td>确认业务恢复正常，关闭告警</td></tr>
+  </table>
+  <div class="tip">提示：若故障涉及多个团队，应立即启动故障协同机制，建立临时沟通群组。严禁在未经确认的情况下直接重启或回滚关键服务。</div>
+
+  <h2 id="sec4">四、故障定级</h2>
+  <table>
+    <tr><th>等级</th><th>定义</th><th>响应时间</th></tr>
+    <tr><td>P0</td><td>核心业务完全不可用，影响全部用户</td><td>立即响应，5分钟</td></tr>
+    <tr><td>P1</td><td>核心业务部分功能受损，影响大量用户</td><td>10分钟</td></tr>
+    <tr><td>P2</td><td>非核心业务故障，或影响少量用户</td><td>30分钟</td></tr>
+    <tr><td>P3</td><td>轻微影响、咨询类、告警误报</td><td>60分钟</td></tr>
+  </table>
+
+  <h2 id="sec5">五、升级机制</h2>
+  <p>当一线值班人员在规定时间内无法解决故障时，需要升级处理：</p>
+  <ol>
+    <li>一线值班工程师负责初步排查，15分钟内无法定位则升级；</li>
+    <li>二线技术支持团队接手，30分钟内深入排查；</li>
+    <li>如仍无法解决，升级到研发团队或厂商支持；</li>
+    <li>每次升级需同步故障上下文和已尝试的排查步骤。</li>
+  </ol>
+  <div class="warning">注意：任何升级都需要在故障群中同步进展，避免信息断层。升级后原值班人员仍需保持跟进。</div>
+
+  <h2 id="sec6">六、日常巡检</h2>
+  <p>值班期间需定期执行以下巡检任务：</p>
+  <ul>
+    <li>检查API网关相关监控面板和告警状态；</li>
+    <li>查看日志是否有异常报错趋势；</li>
+    <li>检查资源使用率和容量水位是否在安全范围内；</li>
+    <li>确认所有依赖服务和上下游链路健康状态；</li>
+    <li>检查是否有待处理的变更单和工单。</li>
+  </ul>
+  <p>巡检发现异常时，按照"三、故障处理流程"执行。每日巡检结果需记录在值班日志中。</p>
+</body>
+</html>
