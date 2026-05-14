@@ -85,7 +85,6 @@ export default function V1SearchPage() {
                         <CardTitle className="text-lg group-hover:text-blue-600 transition-colors">
                           {result.title}
                         </CardTitle>
-                        <ExternalLink className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity ml-auto shrink-0" />
                       </div>
                       <p className="text-xs text-muted-foreground">
                         ID: {result.id} · 相关度: {result.score.toFixed(2)}
@@ -94,6 +93,10 @@ export default function V1SearchPage() {
                     <CardContent>
                       <p className="text-sm text-muted-foreground leading-relaxed">
                         {result.snippet}
+                      </p>
+                      <p className="text-xs text-blue-600/70 dark:text-blue-400/70 mt-3 flex items-center gap-1">
+                        <ExternalLink className="h-3 w-3" />
+                        点击查看完整文档
                       </p>
                     </CardContent>
                   </Card>
