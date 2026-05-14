@@ -20,10 +20,13 @@ export async function GET(
   const filePath = path.join(process.cwd(), "data", `${id}.html`);
   try {
     const rawHtml = fs.readFileSync(filePath, "utf-8");
+    // Extract only the body content, stripping outer html/head/body tags
+    const bodyMatch = rawHtml.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+    const innerHtml = bodyMatch ? bodyMatch[1].trim() : rawHtml;
     return NextResponse.json({
       id: doc.id,
       title: doc.title,
-      html: rawHtml,
+      html: innerHtml,
     });
   } catch {
     return NextResponse.json({
