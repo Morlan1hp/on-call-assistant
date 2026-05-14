@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, FileText, Sparkles } from "lucide-react";
+import { Search, FileText, Sparkles, ExternalLink } from "lucide-react";
 
 interface SearchResult {
   id: string;
@@ -79,22 +80,27 @@ export default function V2SemanticSearchPage() {
               </Card>
             ) : (
               results.map((result) => (
-                <Card key={result.id} className="hover:shadow-md transition-shadow border-purple-200 dark:border-purple-800">
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-purple-500" />
-                      <CardTitle className="text-lg">{result.title}</CardTitle>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      ID: {result.id} · 语义相似度: {(result.score * 100).toFixed(1)}%
-                    </p>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      {result.snippet}
-                    </p>
-                  </CardContent>
-                </Card>
+                <Link key={result.id} href={`/v2/document/${result.id}`}>
+                  <Card className="hover:shadow-md transition-shadow border-purple-200 dark:border-purple-800 cursor-pointer group">
+                    <CardHeader className="pb-2">
+                      <div className="flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-purple-500" />
+                        <CardTitle className="text-lg group-hover:text-purple-600 transition-colors">
+                          {result.title}
+                        </CardTitle>
+                        <ExternalLink className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity ml-auto shrink-0" />
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        ID: {result.id} · 语义相似度: {(result.score * 100).toFixed(1)}%
+                      </p>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        {result.snippet}
+                      </p>
+                    </CardContent>
+                  </Card>
+                </Link>
               ))
             )}
           </div>
