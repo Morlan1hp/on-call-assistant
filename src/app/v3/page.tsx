@@ -108,46 +108,8 @@ export default function V3AgentPage() {
               <div className="space-y-6">
                 {messages.map((msg, i) => (
                   <div key={i} className="space-y-3">
-                    {/* Message bubble */}
-                    <div
-                      className={`flex gap-3 ${
-                        msg.role === "user" ? "flex-row-reverse" : ""
-                      }`}
-                    >
-                      <div
-                        className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-                          msg.role === "user"
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-emerald-100 dark:bg-emerald-800 text-emerald-600 dark:text-emerald-300"
-                        }`}
-                      >
-                        {msg.role === "user" ? (
-                          <User className="h-4 w-4" />
-                        ) : (
-                          <Bot className="h-4 w-4" />
-                        )}
-                      </div>
-                      <div
-                        className={`max-w-[80%] rounded-lg px-4 py-2.5 ${
-                          msg.role === "user"
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted"
-                        }`}
-                      >
-                        {msg.role === "user" ? (
-                          <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
-                        ) : (
-                          <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-bold prose-h1:text-lg prose-h2:text-base prose-h3:text-sm prose-code:bg-muted-foreground/10 prose-code:px-1 prose-code:rounded prose-pre:bg-muted-foreground/5 prose-pre:border prose-pre:border-border prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-muted-foreground prose-strong:font-semibold prose-p:leading-relaxed">
-                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                              {msg.content}
-                            </ReactMarkdown>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Agent steps display */}
-                    {msg.steps && msg.steps.length > 0 && (
+                    {/* Agent steps display - show before answer */}
+                    {msg.role === "assistant" && msg.steps && msg.steps.length > 0 && (
                       <div className="ml-11 space-y-2">
                         {msg.steps
                           .filter((s) => s.type !== "answer")
@@ -187,6 +149,44 @@ export default function V3AgentPage() {
                           ))}
                       </div>
                     )}
+
+                    {/* Message bubble */}
+                    <div
+                      className={`flex gap-3 ${
+                        msg.role === "user" ? "flex-row-reverse" : ""
+                      }`}
+                    >
+                      <div
+                        className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
+                          msg.role === "user"
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-emerald-100 dark:bg-emerald-800 text-emerald-600 dark:text-emerald-300"
+                        }`}
+                      >
+                        {msg.role === "user" ? (
+                          <User className="h-4 w-4" />
+                        ) : (
+                          <Bot className="h-4 w-4" />
+                        )}
+                      </div>
+                      <div
+                        className={`max-w-[80%] rounded-lg px-4 py-2.5 ${
+                          msg.role === "user"
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted"
+                        }`}
+                      >
+                        {msg.role === "user" ? (
+                          <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
+                        ) : (
+                          <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-bold prose-h1:text-lg prose-h2:text-base prose-h3:text-sm prose-code:bg-muted-foreground/10 prose-code:px-1 prose-code:rounded prose-pre:bg-muted-foreground/5 prose-pre:border prose-pre:border-border prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-muted-foreground prose-strong:font-semibold prose-p:leading-relaxed">
+                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                              {msg.content}
+                            </ReactMarkdown>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 ))}
 
