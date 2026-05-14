@@ -21,7 +21,7 @@ export default function V1DocumentPage() {
 
   useEffect(() => {
     const id = params.id as string;
-    fetch(`/v1/document/${id}`)
+    fetch(`/api/v1/document/${id}`)
       .then((r) => {
         if (!r.ok) throw new Error("Not found");
         return r.json();

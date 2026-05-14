@@ -21,7 +21,7 @@ export default function V2DocumentPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`/v2/document/${id}`)
+    fetch(`/api/v2/document/${id}`)
       .then((res) => {
         if (!res.ok) throw new Error("文档未找到");
         return res.json();
