@@ -102,7 +102,7 @@ export default function V3AgentPage() {
           </Link>
         </div>
 
-        <Card className="border-emerald-200 dark:border-emerald-800">
+        <Card className="border-emerald-200 dark:border-emerald-800 shadow-lg bg-white dark:bg-gray-950">
           <CardContent className="p-0">
             <ScrollArea className="h-[500px] p-6" ref={scrollRef}>
               <div className="space-y-6">
@@ -116,7 +116,7 @@ export default function V3AgentPage() {
                           .map((step, j) => (
                             <div
                               key={j}
-                              className="text-xs border rounded-md p-2.5 bg-muted/50"
+                              className="text-xs border border-emerald-200 dark:border-emerald-700 rounded-md p-2.5 bg-emerald-50/80 dark:bg-emerald-900/30"
                             >
                               {step.type === "thinking" && (
                                 <div className="flex items-start gap-1.5">
@@ -159,8 +159,8 @@ export default function V3AgentPage() {
                       <div
                         className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
                           msg.role === "user"
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-emerald-100 dark:bg-emerald-800 text-emerald-600 dark:text-emerald-300"
+                            ? "bg-emerald-600 text-white"
+                            : "bg-emerald-600 text-white"
                         }`}
                       >
                         {msg.role === "user" ? (
@@ -172,8 +172,8 @@ export default function V3AgentPage() {
                       <div
                         className={`max-w-[80%] rounded-lg px-4 py-2.5 ${
                           msg.role === "user"
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted"
+                            ? "bg-emerald-600 text-white"
+                            : "bg-white dark:bg-gray-800 border border-emerald-100 dark:border-emerald-800 shadow-sm"
                         }`}
                       >
                         {msg.role === "user" ? (
@@ -192,11 +192,11 @@ export default function V3AgentPage() {
 
                 {loading && (
                   <div className="flex gap-3">
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-800 flex items-center justify-center">
-                      <Bot className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
+                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center">
+                      <Bot className="h-4 w-4 text-white" />
                     </div>
-                    <div className="bg-muted rounded-lg px-4 py-2.5">
-                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                    <div className="bg-white dark:bg-gray-800 border border-emerald-100 dark:border-emerald-800 shadow-sm rounded-lg px-4 py-2.5">
+                      <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
                     </div>
                   </div>
                 )}
@@ -207,7 +207,7 @@ export default function V3AgentPage() {
 
         <div className="flex gap-2 mt-4">
           <Input
-            className="h-12 text-base"
+            className="h-12 text-base bg-white dark:bg-gray-900 border-emerald-200 dark:border-emerald-800 shadow-sm"
             placeholder="描述你遇到的问题，如「数据库主从延迟超过30秒」..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -215,7 +215,7 @@ export default function V3AgentPage() {
             disabled={loading}
           />
           <Button
-            className="h-12 px-6"
+            className="h-12 px-6 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
             onClick={handleSend}
             disabled={loading || !input.trim()}
           >
