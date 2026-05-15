@@ -59,17 +59,15 @@ export async function POST(request: NextRequest) {
 - sop-010.html → 网络 & CDN（CDN 节点故障、DNS 异常、DDoS 防护）
 
 流程：
-1. 根据用户的**问题领域**，判断需要查阅哪一份 SOP 文件（选择最相关的）
-2. 调用 readFile 读取该文件内容
-3. 根据 SOP 内容给出详细、具体的处理步骤和建议
-
-在读取文件后，请基于 SOP 内容给出完整的回答，包括具体的排查步骤、处理流程和建议。
+1. 根据用户的**问题领域**，判断需要查阅哪些 SOP 文件（选择最相关的，必要时可读取多份）
+2. 每次调用 readFile 读取一份文件内容
+3. 综合所有读取到的 SOP 内容给出详细、具体的处理步骤和建议
 
 请用中文回答。调用 readFile 时，请按格式输出：
 TOOL_CALL: readFile(fname="xxx.html")
 然后我会执行并给你结果。
 
-收到文件内容后，输出你的完整回答。`;
+收到文件内容后，如果还需要查阅其他文件，继续输出 TOOL_CALL。如果已经获取了足够的信息，输出你的完整回答。`;
 
   const messages = [
     { role: "system", content: systemPrompt },
@@ -82,50 +80,84 @@ TOOL_CALL: readFile(fname="xxx.html")
   // Helper to extract tool calls from LLM response
   const toolCallRegex = /TOOL_CALL:\s*readFile\(fname="([^"]+)"\)/;
 
-  // First round: get LLM response to determine which file to read
-  const response1 = await client.invoke(messages, {
-    model: "doubao-seed-1-8-251228",
-    temperature: 0.3,
-  });
+  // Multi-round tool call loop
+  let currentMessages = [...messages];
+  let maxRounds = 5;
 
-  const content1 = response1.content;
-  const toolMatch = toolCallRegex.exec(content1);
+  for (let round = 0; round < maxRounds; round++) {
+    const response = await client.invoke(currentMessages, {
+      model: "doubao-seed-1-8-251228",
+      temperature: 0.3,
+    });
 
-  if (toolMatch) {
+    const content = response.content;
+    const toolMatch = toolCallRegex.exec(content);
+
+    if (!toolMatch) {
+      // No more tool calls - this is the final answer
+      steps.push({ type: "answer", content });
+      break;
+    }
+
     const fname = toolMatch[1];
-    steps.push({ type: "thinking", content: `需要查阅 ${fname} 来获取相关信息。` });
+
+    // Check if we already read this file
+    const alreadyRead = steps.some(
+      (s) => s.type === "tool_call" && s.content === `readFile("${fname}")`
+    );
+    if (alreadyRead) {
+      // Already read this file, tell the LLM and ask for final answer
+      currentMessages.push(
+        { role: "assistant", content },
+        {
+          role: "user",
+          content: `文件 ${fname} 已经读取过了，请基于已获取的信息给出完整回答。`,
+        }
+      );
+      continue;
+    }
+
+    steps.push({
+      type: "thinking",
+      content: `需要查阅 ${fname} 来获取相关信息。`,
+    });
     steps.push({ type: "tool_call", content: `readFile("${fname}")` });
 
     try {
       const fileContent = readFile(fname);
-      steps.push({ type: "tool_result", content: fileContent.slice(0, 2000) });
+      const truncated = fileContent.slice(0, 2000);
+      steps.push({ type: "tool_result", content: truncated });
 
-      // Second round: feed file content back and get final answer
-      const followUpMessages = [
-        ...messages,
-        { role: "assistant", content: content1 },
+      // Feed back the file content and continue the loop
+      currentMessages.push(
+        { role: "assistant", content },
         {
           role: "user",
-          content: `以下是 ${fname} 的内容，请根据这些内容给出完整的处理建议：\n\n${fileContent}`,
-        },
-      ];
-
-      const response2 = await client.invoke(followUpMessages, {
-        model: "doubao-seed-1-8-251228",
-        temperature: 0.3,
-      });
-
-      steps.push({ type: "answer", content: response2.content });
+          content: `以下是 ${fname} 的内容：\n\n${truncated}\n\n如果还需要查阅其他文件，请继续输出 TOOL_CALL。如果已经获取了足够的信息，请输出你的完整回答。`,
+        }
+      );
     } catch (error: unknown) {
       const errorMsg = error instanceof Error ? error.message : String(error);
       steps.push({
-        type: "answer",
-        content: `读取文件时出错：${errorMsg}。请检查文件名是否正确。`,
+        type: "tool_result",
+        content: `读取文件出错：${errorMsg}`,
       });
+      currentMessages.push(
+        { role: "assistant", content },
+        {
+          role: "user",
+          content: `读取 ${fname} 时出错：${errorMsg}。请尝试其他文件或直接给出回答。`,
+        }
+      );
     }
-  } else {
-    // No tool call needed, just use the response directly
-    steps.push({ type: "answer", content: content1 });
+  }
+
+  // If we exhausted rounds without a final answer, add a fallback
+  if (!steps.some((s) => s.type === "answer")) {
+    steps.push({
+      type: "answer",
+      content: "已查阅了相关文档，请根据上述 SOP 内容进行处理。如有其他问题请继续提问。",
+    });
   }
 
   return new Response(JSON.stringify({ steps }), {
